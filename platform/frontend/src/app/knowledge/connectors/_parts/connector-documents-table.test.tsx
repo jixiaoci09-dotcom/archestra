@@ -26,6 +26,7 @@ const mockDocument = {
   acl: ["org:*"],
   metadata: {},
   embeddingStatus: "completed",
+  embeddingError: null,
   chunkCount: 2,
   createdAt: new Date("2026-04-01T00:00:00.000Z").toISOString(),
   updatedAt: new Date("2026-04-02T00:00:00.000Z").toISOString(),
@@ -35,6 +36,14 @@ const mockLongContentDocument = {
   ...mockDocument,
   id: "doc-2",
   title: "Long Doc",
+};
+
+const mockFailedDocument = {
+  ...mockDocument,
+  id: "doc-3",
+  title: "Failed Doc",
+  embeddingStatus: "failed",
+  embeddingError: "dimensions_mismatch",
 };
 
 vi.mock("@/lib/hooks/use-data-table-query-params", () => ({
@@ -51,11 +60,11 @@ vi.mock("@/lib/hooks/use-data-table-query-params", () => ({
 vi.mock("@/lib/knowledge/kb-document.query", () => ({
   useConnectorDocuments: () => ({
     data: {
-      data: [mockDocument, mockLongContentDocument],
+      data: [mockDocument, mockLongContentDocument, mockFailedDocument],
       pagination: {
         currentPage: 1,
         limit: 10,
-        total: 2,
+        total: 3,
         totalPages: 1,
         hasNext: false,
         hasPrev: false,
@@ -92,6 +101,19 @@ describe("ConnectorDocumentsTable", () => {
     expect(screen.getByText("Quarterly Plan")).toBeInTheDocument();
     expect(screen.queryByText("jira")).not.toBeInTheDocument();
     expect(screen.getByText("Long Doc")).toBeInTheDocument();
+    expect(screen.getByText("Failed Doc")).toBeInTheDocument();
+    expect(screen.getAllByText("Completed")).toHaveLength(2);
+  });
+
+  it("shows a readable embedding error tooltip for failed documents", async () => {
+    const user = userEvent.setup();
+    render(<ConnectorDocumentsTable connectorId="connector-1" />);
+
+    await user.hover(screen.getByText("Failed"));
+
+    expect(
+      await screen.findAllByText(/embedding dimensions do not match/i),
+    ).not.toHaveLength(0);
   });
 
   it("opens preview dialog from row action", async () => {

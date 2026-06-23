@@ -155924,6 +155924,18 @@
                               "failed"
                             ]
                           },
+                          "embeddingError": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "rate_limit",
+                              "api_key",
+                              "model_not_found",
+                              "server_error",
+                              "dimensions_mismatch",
+                              "unknown"
+                            ]
+                          },
                           "chunkCount": {
                             "type": "integer",
                             "minimum": -2147483648,
@@ -156049,6 +156061,7 @@
                           "acl",
                           "metadata",
                           "embeddingStatus",
+                          "embeddingError",
                           "chunkCount",
                           "createdAt",
                           "updatedAt",
@@ -156432,6 +156445,18 @@
                         "failed"
                       ]
                     },
+                    "embeddingError": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "rate_limit",
+                        "api_key",
+                        "model_not_found",
+                        "server_error",
+                        "dimensions_mismatch",
+                        "unknown"
+                      ]
+                    },
                     "chunkCount": {
                       "type": "integer",
                       "minimum": -2147483648,
@@ -156558,6 +156583,7 @@
                     "acl",
                     "metadata",
                     "embeddingStatus",
+                    "embeddingError",
                     "chunkCount",
                     "createdAt",
                     "updatedAt",

@@ -205,6 +205,8 @@ describe("ConnectorSyncService", () => {
       title: "Doc 1",
       content: "Old content",
       contentHash: "old-hash",
+      embeddingStatus: "failed",
+      embeddingError: "unknown",
     });
 
     // Create some old chunks that should be replaced
@@ -230,6 +232,7 @@ describe("ConnectorSyncService", () => {
     expect(doc?.title).toBe("Doc 1 Updated");
     expect(doc?.content).toBe("New content");
     expect(doc?.embeddingStatus).toBe("pending");
+    expect(doc?.embeddingError).toBeNull();
     expect(doc?.acl).toEqual(["org:*"]);
 
     const chunks = await KbChunkModel.findByDocument(existingDoc.id);
@@ -259,7 +262,8 @@ describe("ConnectorSyncService", () => {
       title: "Doc 1",
       content,
       contentHash,
-      embeddingStatus: "pending",
+      embeddingStatus: "failed",
+      embeddingError: "unknown",
     });
 
     setupSecret();
@@ -281,6 +285,7 @@ describe("ConnectorSyncService", () => {
 
     const repairedDoc = await KbDocumentModel.findById(existingDoc.id);
     expect(repairedDoc?.embeddingStatus).toBe("pending");
+    expect(repairedDoc?.embeddingError).toBeNull();
   });
 
   test("executeSync marks run as failed when sync generator throws", async ({

@@ -13,7 +13,13 @@ import {
   type TableRowAction,
   TableRowActions,
 } from "@/components/table-row-actions";
+import { Badge } from "@/components/ui/badge";
 import { DataTable } from "@/components/ui/data-table";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useDataTableQueryParams } from "@/lib/hooks/use-data-table-query-params";
 import {
   type KnowledgeBaseDocumentListItem,
@@ -28,6 +34,46 @@ type PaginationMeta =
 
 const DEFAULT_DOCUMENT_PAGE_SIZE = 10;
 const MAX_PREVIEW_CHARS = 20_000;
+
+const EMBEDDING_STATUS_CONFIG = {
+  pending: {
+    label: "Pending",
+    className: "bg-muted text-muted-foreground border border-border",
+  },
+  processing: {
+    label: "Processing",
+    className: "bg-blue-500/10 text-blue-600 border border-blue-500/30",
+  },
+  completed: {
+    label: "Completed",
+    className: "bg-green-500/10 text-green-600 border border-green-500/30",
+  },
+  failed: {
+    label: "Failed",
+    className: "bg-red-500/10 text-red-600 border border-red-500/30",
+  },
+} satisfies Record<
+  KnowledgeBaseDocumentListItem["embeddingStatus"],
+  { label: string; className: string }
+>;
+
+const EMBEDDING_ERROR_MESSAGES = {
+  rate_limit:
+    "The embedding provider rate limit was reached. Retry after the limit resets.",
+  api_key:
+    "The embedding API key was rejected. Check the selected provider credentials.",
+  model_not_found:
+    "The configured embedding model was not found by the provider.",
+  server_error:
+    "The embedding provider returned a server error. Retry later or check provider status.",
+  dimensions_mismatch:
+    "The embedding dimensions do not match the configured vector index.",
+  unknown:
+    "The document could not be embedded. Check connector logs for details.",
+} satisfies Record<
+  NonNullable<KnowledgeBaseDocumentListItem["embeddingError"]>,
+  string
+>;
 
 export function ConnectorDocumentsTable({
   connectorId,
@@ -97,6 +143,35 @@ export function ConnectorDocumentsTable({
             </button>
           </div>
         ),
+      },
+      {
+        id: "embeddingStatus",
+        accessorKey: "embeddingStatus",
+        header: "Embedding",
+        cell: ({ row }) => {
+          const config = EMBEDDING_STATUS_CONFIG[row.original.embeddingStatus];
+          const badge = (
+            <Badge variant="secondary" className={config.className}>
+              {config.label}
+            </Badge>
+          );
+
+          if (
+            row.original.embeddingStatus !== "failed" ||
+            !row.original.embeddingError
+          ) {
+            return badge;
+          }
+
+          return (
+            <Tooltip>
+              <TooltipTrigger asChild>{badge}</TooltipTrigger>
+              <TooltipContent className="max-w-xs">
+                {EMBEDDING_ERROR_MESSAGES[row.original.embeddingError]}
+              </TooltipContent>
+            </Tooltip>
+          );
+        },
       },
       {
         id: "sourceUrl",

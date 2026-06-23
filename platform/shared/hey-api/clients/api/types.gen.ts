@@ -40683,6 +40683,7 @@ export type GetConnectorDocumentsResponses = {
                 [key: string]: unknown;
             } | null;
             embeddingStatus: 'pending' | 'processing' | 'completed' | 'failed';
+            embeddingError: 'rate_limit' | 'api_key' | 'model_not_found' | 'server_error' | 'dimensions_mismatch' | 'unknown' | null;
             chunkCount: number;
             createdAt: string;
             updatedAt: string;
@@ -40880,6 +40881,7 @@ export type GetConnectorDocumentResponses = {
             [key: string]: unknown;
         } | null;
         embeddingStatus: 'pending' | 'processing' | 'completed' | 'failed';
+        embeddingError: 'rate_limit' | 'api_key' | 'model_not_found' | 'server_error' | 'dimensions_mismatch' | 'unknown' | null;
         chunkCount: number;
         createdAt: string;
         updatedAt: string;
